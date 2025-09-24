@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Responsive Photo Gallery (HTML & CSS)</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f7f8fb;
+      --card-bg: #ffffff;
+      --accent: #0a66c2; /* subtle blue */
+      --overlay: rgba(0,0,0,0.55);
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(15,23,42,0.08);
+      --gap: 20px;
+    }
+
+    *{box-sizing: border-box;}
+    body{
+      margin:0;
+      font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      color: #1f2937;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    header h1 {
+        color: red;       
+        font-size: 50px;   
+        
+  
+}
+
+
+    header{
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1{
+      margin:0 0 6px;
+      font-size: 1.6rem;
+      letter-spacing: -0.2px;
+    }
+    header p{
+      margin:0;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+
+    .gallery-wrap{
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 18px 60px;
+    }
+
+    /* Grid layout */
+    .gallery-grid{
+      display: grid;
+      gap: var(--gap);
+      grid-template-columns: 1fr; /* mobile default */
+    }
+
+    /* Card */
+    .card{
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 300ms ease, box-shadow 300ms ease;
+    }
+
+    .card a{
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card img{
+      display: block;
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      transition: transform 400ms ease;
+    }
+
+    /* overlay that appears on hover */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0);
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      opacity: 0;
+      transition: background 300ms ease, opacity 300ms ease;
+    }
+
+    .overlay .text{
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      transform: translateY(6px);
+      transition: transform 300ms ease;
+    }
+
+    .card:hover{
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.12);
+    }
+    .card:hover img{
+      transform: scale(1.06);
+    }
+    .card:hover .overlay{
+      background: var(--overlay);
+      opacity: 1;
+    }
+    .card:hover .overlay .text{
+      transform: translateY(0);
+    }
+
+    /* caption under image */
+    figure{
+      margin: 0;
+    }
+    figcaption{
+      padding: 12px 14px 16px;
+      color: #374151;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .caption-title{
+      font-weight: 600;
+    }
+    .caption-sub{
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    /* Responsive breakpoints per requirement:
+       Mobile <768 -> 1 column (default)
+       Tablet 768px–991px -> 2 columns
+       Desktop >=992px -> 3 columns
+    */
+    @media (min-width: 768px){
+      .gallery-grid{
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 992px){
+      .gallery-grid{
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .card img{
+        height: 200px;
+      }
+    }
+
+    /* --- CSS-only modal using :target --- */
+    .modal{
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0,0,0,0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 250ms ease;
+      z-index: 80;
+    }
+    .modal:target{
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-content{
+      max-width: 1000px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(2,6,23,0.6);
+      background: #0b1220;
+    }
+    .modal-content img{
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .modal-caption{
+      padding: 14px 16px;
+      color: #e6eefc;
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .close-btn{
+      text-decoration: none;
+      background: transparent;
+      color: #cfe0ff;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: transform 150ms ease, background 150ms ease;
+    }
+    .close-btn:hover{ transform: translateY(-2px); background: rgba(255,255,255,0.02); }
+
+    /* small note / footer */
+    footer{
+      text-align:center;
+      color: #6b7280;
+      font-size: 0.9rem;
+      padding-bottom: 34px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Responsive Photo Gallery</h1>
+   
+
+
+
+    
+  </header>
+
+  <main class="gallery-wrap">
+    <section class="gallery-grid">
+        
+
+      <!-- Card 1 -->
+      <figure class="card">
+        <a href="#img1">
+          <img src="OIP (1).jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 01</div>
+            <div class="caption-sub">Mountain view</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 2 -->
+      <figure class="card">
+        <a href="#img2">
+          <img src="oip2.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 02</div>
+            <div class="caption-sub">Seaside</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 3 -->
+      <figure class="card">
+        <a href="#img3">
+          <img src="OIP3.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 03</div>
+            <div class="caption-sub">Forest trail</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 4 -->
+      <figure class="card">
+        <a href="#img4">
+          <img src="OIP4.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 04</div>
+            <div class="caption-sub">Desert</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 5 -->
+      <figure class="card">
+        <a href="#img5">
+          <img src="OIP5.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 05</div>
+            <div class="caption-sub">Lake</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 6 -->
+      <figure class="card">
+        <a href="#img6">
+          <img src="OIP6.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 06</div>
+            <div class="caption-sub">Canyon</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 7 -->
+      <figure class="card">
+        <a href="#img7">
+          <img src="OIP7.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 07</div>
+            <div class="caption-sub">Sunset</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 8 -->
+      <figure class="card">
+        <a href="#img8">
+          <img src="OIP8.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 08</div>
+            <div class="caption-sub">Meadow</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+      <!-- Card 9 -->
+      <figure class="card">
+        <a href="#img9">
+          <img src="OIP9.jpg">
+          <div class="overlay"><span class="text">View Image</span></div>
+        </a>
+        <figcaption>
+          <div>
+            <div class="caption-title">Nature 09</div>
+            <div class="caption-sub">Riverside</div>
+          </div>
+          <div>📷</div>
+        </figcaption>
+      </figure>
+
+    </section>
+  </main>
+
+  <!-- CSS-only modals for each image (use :target) -->
+  <div id="img1" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1015/1600/1000" alt="Nature 01 large">
+      <div class="modal-caption">
+        <div>Nature 01 — Mountain view</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img2" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1025/1600/1000" alt="Nature 02 large">
+      <div class="modal-caption">
+        <div>Nature 02 — Seaside</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img3" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1035/1600/1000" alt="Nature 03 large">
+      <div class="modal-caption">
+        <div>Nature 03 — Forest trail</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img4" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1043/1600/1000" alt="Nature 04 large">
+      <div class="modal-caption">
+        <div>Nature 04 — Desert</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img5" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1056/1600/1000" alt="Nature 05 large">
+      <div class="modal-caption">
+        <div>Nature 05 — Lake</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img6" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1069/1600/1000" alt="Nature 06 large">
+      <div class="modal-caption">
+        <div>Nature 06 — Canyon</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img7" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1074/1600/1000" alt="Nature 07 large">
+      <div class="modal-caption">
+        <div>Nature 07 — Sunset</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img8" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/1084/1600/1000" alt="Nature 08 large">
+      <div class="modal-caption">
+        <div>Nature 08 — Meadow</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="img9" class="modal">
+    <div class="modal-content">
+      <a href="#" class="close-btn" style="float:right; margin:10px; margin-right:16px;">Close ✕</a>
+      <img src="https://picsum.photos/id/109/1600/1000" alt="Nature 09 large">
+      <div class="modal-caption">
+        <div>Nature 09 — Riverside</div>
+        <a href="#" class="close-btn">Close</a>
+      </div>
+    </div>
+  </div>
+
+  
+</body>
+</html>
